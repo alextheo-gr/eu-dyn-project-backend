@@ -1,0 +1,74 @@
+package dev.alextheo.eu_dyn_project.service;
+
+import dev.alextheo.eu_dyn_project.User;
+import dev.alextheo.eu_dyn_project.repository.AddressRepository;
+import dev.alextheo.eu_dyn_project.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final AddressService addressService;
+
+    @Autowired
+    public UserService(UserRepository userRepository, AddressService addressService){
+        this.userRepository = userRepository;
+        this.addressService = addressService;
+    }
+
+    /**
+     * Saves a User entity to the database
+     * @param user the User object to be saved
+     * @return the saved User object
+     */
+    public User saveUser(User user){
+        // add logic
+        return userRepository.save(user);
+    }
+
+    /**
+     * Retrieves all User entities from the database
+     * @return a list of all User objects
+     */
+    public List<User> getUsers(){
+        return userRepository.findAll();
+    }
+
+    /**
+     * Retrieves a User entity from the database
+     * @param id the ID of said User entity
+     * @return the User object
+     */
+    public User getUser(Long id){
+        return userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("User with ID " + id + " not found"));
+    }
+
+    /**
+     * Updates an existing User entity on the database (and its Addresses by calling an AddressService method)
+     * @param id the ID of said User entity
+     * @param updatedUser the User object containing the new values
+     * @return the updated User object
+     */
+    public User updateUser(Long id, User updatedUser){
+        User existingUser = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("User with ID " + id + " not found"));
+        existingUser.setName(updatedUser.getName());
+        existingUser.setSurname(updatedUser.getSurname());
+        existingUser.setGender(updatedUser.getGender());
+        existingUser.setBirthdate(updatedUser.getBirthdate());
+        // maintain Single Responsibility Principle by assigning Address logic to AddressService (ADD LATER)
+        // addressService.updateAddressesForUser(existingUser, updatedUser.getAddresses());
+        return userRepository.save(existingUser);
+    }
+
+    /**
+     * Deletes a User entity from the database
+     * @param id the ID of said User entity
+     */
+    public void deleteUser(Long id){
+        userRepository.deleteById(id);
+    }
+}
