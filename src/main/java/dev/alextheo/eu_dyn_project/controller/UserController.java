@@ -1,0 +1,72 @@
+package dev.alextheo.eu_dyn_project.controller;
+
+import dev.alextheo.eu_dyn_project.User;
+import dev.alextheo.eu_dyn_project.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    private final UserService userService;
+
+    @Autowired
+    public UserController(UserService userService){
+        this.userService = userService;
+    }
+
+    /**
+     * Creates a new user
+     * @param user the User object from the request body
+     * @return the created user
+     */
+    @PostMapping
+    public ResponseEntity<User> createUser(@RequestBody User user){
+        User savedUser = userService.saveUser(user);
+        return new ResponseEntity<User>(savedUser, HttpStatus.CREATED);
+    }
+
+    /**
+     * Retrieves all users
+     * @return a list of all users
+     */
+    @GetMapping
+    public ResponseEntity<List<User>> getUsers(){
+        return new ResponseEntity<List<User>>(userService.getUsers(), HttpStatus.OK);
+    }
+
+    /**
+     * Retrieves a user
+     * @param id the ID of said user
+     * @return the user
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUser(@PathVariable Long id){
+        return new ResponseEntity<User>(userService.getUser(id), HttpStatus.OK);
+    }
+
+    /**
+     * Updates a user
+     * @param id the ID of said user
+     * @param user the user to be updated
+     * @return the updated user
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user){
+        return new ResponseEntity<User>(userService.updateUser(id, user), HttpStatus.OK);
+    }
+
+    /**
+     * Deletes a user
+     * @param id the ID of said user
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id){
+        return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+    }
+}
