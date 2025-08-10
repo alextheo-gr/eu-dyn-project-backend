@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * This class represents a user in our system
@@ -51,14 +52,14 @@ public class User {
      * The constructor of class User (empty)
      */
     @SuppressWarnings("unused")
-    public User(){
+    public User() {
 
     }
 
     /**
      * @return the unique ID of the user
      */
-    public Long getId(){
+    public Long getId() {
         return id;
     }
 
@@ -66,14 +67,14 @@ public class User {
      * Sets the unique ID of the user
      * @param id the unique ID to set
      */
-    public void setId(Long id){
+    public void setId(Long id) {
         this.id = id;
     }
 
     /**
      * @return the (first) name of the user
      */
-    public String getName(){
+    public String getName() {
         return name;
     }
 
@@ -81,14 +82,14 @@ public class User {
      * Sets the (first) name of the user
      * @param name the (first) name of the user to set
      */
-    public void setName(String name){
+    public void setName(String name) {
         this.name = name;
     }
 
     /**
      * @return the surname (last name) of the user
      */
-    public String getSurname(){
+    public String getSurname() {
         return surname;
     }
 
@@ -96,14 +97,14 @@ public class User {
      * Sets the surname (last name) of the user
      * @param surname the surname (last name) of the user to set
      */
-    public void setSurname(String surname){
+    public void setSurname(String surname) {
         this.surname = surname;
     }
 
     /**
      * @return the gender of the user
      */
-    public Gender getGender(){
+    public Gender getGender() {
         return gender;
     }
 
@@ -111,14 +112,14 @@ public class User {
      * Sets the gender of the user
      * @param gender the gender of the user to set
      */
-    public void setGender(Gender gender){
+    public void setGender(Gender gender) {
         this.gender = gender;
     }
 
     /**
      * @return the birthdate of the user
      */
-    public LocalDate getBirthdate(){
+    public LocalDate getBirthdate() {
         return birthdate;
     }
 
@@ -126,14 +127,14 @@ public class User {
      * Sets the birthdate of the user
      * @param birthdate the birthdate of the user to set
      */
-    public void setBirthdate(LocalDate birthdate){
+    public void setBirthdate(LocalDate birthdate) {
         this.birthdate = birthdate;
     }
 
     /**
      * @return the addresses associated with the user
      */
-    public List<Address> getAddresses(){
+    public List<Address> getAddresses() {
         return addresses;
     }
 
@@ -142,7 +143,7 @@ public class User {
      * This is generally not recommended for bidirectional relationships, better use addAddress and removeAddress methods
      * @param addresses the list of addresses to set for the user
      */
-    public void setAddresses(List<Address> addresses){
+    public void setAddresses(List<Address> addresses) {
         this.addresses = addresses;
     }
 
@@ -152,7 +153,7 @@ public class User {
      * @param address the address to add
      * @return true if the address was added successfully, false otherwise (e.g. if it's null or already in the list)
      */
-    public boolean addAddress(Address address){
+    public boolean addAddress(Address address) {
         if (address == null || addresses.contains(address)) {
             return false;
         }
@@ -167,11 +168,54 @@ public class User {
      * @param address the address to remove
      * @return true if the address was removed successfully, false otherwise
      */
-    public boolean removeAddress(Address address){
+    public boolean removeAddress(Address address) {
         if (address != null && addresses.remove(address)) {
             address.setUser(null);
             return true;
         }
         return false;
+    }
+
+    /**
+     * Compares this User object to another object for equality based on their unique ID
+     * @param o the object to compare with
+     * @return true if the IDs are equal, false otherwise
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || this.getClass() != o.getClass())
+            return false;
+        User user = (User) o;
+        return id != null && Objects.equals(id, user.id);
+    }
+
+    /**
+     * @return the hash code for this User object based on its unique ID
+     */
+    @Override
+    public int hashCode() {
+        if (id != null) {
+            return id.hashCode();
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * Returns a String representation of the User object (e.g. for debugging)
+     * The string includes the user's ID, name, surname, gender and birthdate
+     * @return a string representation of the object
+     */
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", surname='" + surname + '\'' +
+                ", gender=" + gender +
+                ", birthdate=" + birthdate +
+                '}';
     }
 }
