@@ -1,7 +1,7 @@
 package dev.alextheo.eu_dyn_project.service;
 
+import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.User;
-import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,10 @@ public class UserService {
      * @return the saved User object
      */
     public User saveUser(User user){
-        // add logic
+        // set the foreign key in the address table
+        if (user.getAddresses() != null)
+            for (Address address : user.getAddresses())
+                address.setUser(user);
         return userRepository.save(user);
     }
 
