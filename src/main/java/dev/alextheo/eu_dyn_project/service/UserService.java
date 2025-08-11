@@ -2,10 +2,13 @@ package dev.alextheo.eu_dyn_project.service;
 
 import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.User;
+import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
+import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,11 +16,13 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final AddressRepository addressRepository;
     private final AddressService addressService;
 
     @Autowired
-    public UserService(UserRepository userRepository, AddressService addressService){
+    public UserService(UserRepository userRepository, AddressRepository addressRepository, AddressService addressService) {
         this.userRepository = userRepository;
+        this.addressRepository = addressRepository;
         this.addressService = addressService;
     }
 
@@ -52,19 +57,31 @@ public class UserService {
     }
 
     /**
-     * Updates an existing User entity on the database (and its Addresses by calling an AddressService method)
+     * Updates an existing User entity on the database
      * @param id the ID of said User entity
      * @param updatedUser the User object containing the new values
      * @return the updated User object
      */
-    public User updateUser(Long id, User updatedUser){
-        User existingUser = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("User with ID " + id + " not found"));
+    @Transactional
+    public User updateUser(Long id, User updatedUser) {
+        User existingUser = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with ID " + id + " not found"));
         existingUser.setName(updatedUser.getName());
         existingUser.setSurname(updatedUser.getSurname());
         existingUser.setGender(updatedUser.getGender());
         existingUser.setBirthdate(updatedUser.getBirthdate());
-        // maintain Single Responsibility Principle by assigning Address logic to AddressService (ADD LATER)
-        // addressService.updateAddressesForUser(existingUser, updatedUser.getAddresses());
+        if (updatedUser.getAddresses() != null) {
+            for (Address updatedAddress : updatedUser.getAddresses()) {
+                if (updatedAddress.getId() != null && existingUser.getAddresses().stream().noneMatch(a -> a.getId().equals(updatedAddress.getId()))) {
+                    throw new AddressNotFoundException("Address with ID " + updatedAddress.getId() + " not found for this user.");
+                }
+            }
+        }
+        existingUser.getAddresses().clear();
+        if (updatedUser.getAddresses() != null) {
+            for (Address newAddress : updatedUser.getAddresses()) {
+                existingUser.addAddress(newAddress);
+            }
+        }
         return userRepository.save(existingUser);
     }
 
