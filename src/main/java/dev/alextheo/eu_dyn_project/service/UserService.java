@@ -73,6 +73,8 @@ public class UserService {
      * @param id the ID of said User entity
      */
     public void deleteUser(Long id){
+        if (!userRepository.existsById(id))
+            throw new UserNotFoundException("User with ID " + id + " not found");
         userRepository.deleteById(id);
     }
 }
