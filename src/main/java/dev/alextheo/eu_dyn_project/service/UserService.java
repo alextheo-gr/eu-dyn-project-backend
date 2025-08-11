@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -80,6 +81,50 @@ public class UserService {
         if (updatedUser.getAddresses() != null) {
             for (Address newAddress : updatedUser.getAddresses()) {
                 existingUser.addAddress(newAddress);
+            }
+        }
+        return userRepository.save(existingUser);
+    }
+
+    /**
+     * Partially updates a user's info by performing a safe PATCH operation.
+     * Regarding addresses, it handles additions and updates, but will NOT delete any addresses that are not included
+     * in the request. Instead, deletions should be done through a separate DELETE endpoint.
+     * @param id the ID of the user to be updated.
+     * @param updatedUser a User object containing the fields and addresses to be updated.
+     * @return the updated User object as it exists in the database after the transaction.
+     */
+    @Transactional
+    public User partialUpdateUser(Long id, User updatedUser) {
+        User existingUser = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with ID " + id + " not found"));
+        if (updatedUser.getName() != null)
+            existingUser.setName(updatedUser.getName());
+        if (updatedUser.getSurname() != null)
+            existingUser.setSurname(updatedUser.getSurname());
+        if (updatedUser.getGender() != null)
+            existingUser.setGender(updatedUser.getGender());
+        if (updatedUser.getBirthdate() != null)
+            existingUser.setBirthdate(updatedUser.getBirthdate());
+        if (updatedUser.getAddresses() != null) {
+            for (Address updatedAddress : updatedUser.getAddresses()) {
+                if (updatedAddress.getId() != null) {
+                    boolean foundMatch = false;
+                    for (Address existingAddress : existingUser.getAddresses()) {
+                        if (existingAddress.getId().equals(updatedAddress.getId())) {
+                            if (updatedAddress.getType() != null)
+                                existingAddress.setType(updatedAddress.getType());
+                            if (updatedAddress.getAddress() != null)
+                                existingAddress.setAddress(updatedAddress.getAddress());
+                            foundMatch = true;
+                            break;
+                        }
+                    }
+                    if (!foundMatch)
+                        throw new AddressNotFoundException("Address with ID " + updatedAddress.getId() + " not found for this user.");
+                } else {
+                    // Address has no ID: it's a new address to be added
+                    existingUser.addAddress(updatedAddress);
+                }
             }
         }
         return userRepository.save(existingUser);

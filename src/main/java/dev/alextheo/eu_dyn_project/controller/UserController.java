@@ -66,8 +66,19 @@ public class UserController {
      * @return the updated user
      */
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody User user){
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody User user) {
         return new ResponseEntity<User>(userService.updateUser(id, user), HttpStatus.OK);
+    }
+
+    /**
+     * Partially updates a user
+     * @param id the ID of said user
+     * @param user the user to be updated
+     * @return the updated user
+     */
+    @PatchMapping("/{id}")
+    public ResponseEntity<User> patchUser(@PathVariable Long id, @RequestBody User user) {
+        return new ResponseEntity<User>(userService.partialUpdateUser(id, user), HttpStatus.OK);
     }
 
     /**
