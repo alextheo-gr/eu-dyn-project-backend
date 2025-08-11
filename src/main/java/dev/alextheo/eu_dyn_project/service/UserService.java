@@ -3,6 +3,7 @@ package dev.alextheo.eu_dyn_project.service;
 import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
+import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -47,7 +48,7 @@ public class UserService {
      * @return the User object
      */
     public User getUser(Long id){
-        return userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("User with ID " + id + " not found"));
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with ID " + id + " not found"));
     }
 
     /**
