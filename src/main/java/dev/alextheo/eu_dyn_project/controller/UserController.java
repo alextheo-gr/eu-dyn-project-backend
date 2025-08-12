@@ -12,24 +12,32 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * This class provides a RESTful API for performing CRUD operations on users. It handles incoming HTTP requests and
+ * assigns the business logic to UserService.
+ */
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
     private final UserService userService;
 
+    /**
+     * Constructs a new UserController with the specified UserService using dependency injection.
+     * @param userService the service for managing user data.
+     */
     @Autowired
-    public UserController(UserService userService){
+    public UserController(UserService userService) {
         this.userService = userService;
     }
 
     /**
-     * Creates a new user
-     * @param user the User object from the request body
-     * @return the created user
+     * Creates a new user.
+     * @param user the User object from the request body.
+     * @return the created user.
      */
     @PostMapping
-    public ResponseEntity<User> createUser(@Valid @RequestBody User user){
+    public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
         if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.HOME).count() > 1) {
             throw new ValidationException("A user can have at most one home address.");
         }
@@ -37,57 +45,57 @@ public class UserController {
             throw new ValidationException("A user can have at most one work address.");
         }
         User savedUser = userService.saveUser(user);
-        return new ResponseEntity<User>(savedUser, HttpStatus.CREATED);
+        return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
     }
 
     /**
-     * Retrieves all users
-     * @return a list of all users
+     * Retrieves all users.
+     * @return a list of all users.
      */
     @GetMapping
-    public ResponseEntity<List<User>> getUsers(){
-        return new ResponseEntity<List<User>>(userService.getUsers(), HttpStatus.OK);
+    public ResponseEntity<List<User>> getUsers() {
+        return new ResponseEntity<>(userService.getUsers(), HttpStatus.OK);
     }
 
     /**
-     * Retrieves a user
-     * @param id the ID of said user
-     * @return the user
+     * Retrieves a user.
+     * @param id the ID of said user.
+     * @return the user.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id){
-        return new ResponseEntity<User>(userService.getUser(id), HttpStatus.OK);
+    public ResponseEntity<User> getUser(@PathVariable Long id) {
+        return new ResponseEntity<>(userService.getUser(id), HttpStatus.OK);
     }
 
     /**
-     * Updates a user
-     * @param id the ID of said user
-     * @param user the user to be updated
-     * @return the updated user
+     * Updates a user.
+     * @param id the ID of said user.
+     * @param user the user to be updated.
+     * @return the updated user.
      */
     @PutMapping("/{id}")
     public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody User user) {
-        return new ResponseEntity<User>(userService.updateUser(id, user), HttpStatus.OK);
+        return new ResponseEntity<>(userService.updateUser(id, user), HttpStatus.OK);
     }
 
     /**
-     * Partially updates a user
-     * @param id the ID of said user
-     * @param user the user to be updated
-     * @return the updated user
+     * Partially updates a user.
+     * @param id the ID of said user.
+     * @param user the user to be updated.
+     * @return the updated user.
      */
     @PatchMapping("/{id}")
     public ResponseEntity<User> patchUser(@PathVariable Long id, @RequestBody User user) {
-        return new ResponseEntity<User>(userService.partialUpdateUser(id, user), HttpStatus.OK);
+        return new ResponseEntity<>(userService.partialUpdateUser(id, user), HttpStatus.OK);
     }
 
     /**
-     * Deletes a user
-     * @param id the ID of said user
+     * Deletes a user.
+     * @param id the ID of said user.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id){
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
-        return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

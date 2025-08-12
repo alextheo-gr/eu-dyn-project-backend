@@ -3,36 +3,39 @@ package dev.alextheo.eu_dyn_project.service;
 import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
-import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Service class for managing all business logic related to the User entity.
+ * This class acts as an intermediary between the controllers and the repositories, providing methods for performing
+ * CRUD operations on user data, including their associated addresses.
+ */
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
-    private final AddressRepository addressRepository;
-    private final AddressService addressService;
 
+    /**
+     * Constructs a new UserService with the specified UserRepository using dependency injection.
+     * @param userRepository the repository for accessing and managing user data.
+     */
     @Autowired
-    public UserService(UserRepository userRepository, AddressRepository addressRepository, AddressService addressService) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.addressRepository = addressRepository;
-        this.addressService = addressService;
     }
 
     /**
-     * Saves a User entity to the database
-     * @param user the User object to be saved
-     * @return the saved User object
+     * Saves a User entity to the database.
+     * @param user the User object to be saved.
+     * @return the saved User object.
      */
-    public User saveUser(User user){
+    public User saveUser(User user) {
         // set the foreign key in the address table
         if (user.getAddresses() != null)
             for (Address address : user.getAddresses())
@@ -41,27 +44,27 @@ public class UserService {
     }
 
     /**
-     * Retrieves all User entities from the database
-     * @return a list of all User objects
+     * Retrieves all User entities from the database.
+     * @return a list of all User objects.
      */
-    public List<User> getUsers(){
+    public List<User> getUsers() {
         return userRepository.findAll();
     }
 
     /**
-     * Retrieves a User entity from the database
-     * @param id the ID of said User entity
-     * @return the User object
+     * Retrieves a User entity from the database.
+     * @param id the ID of said User entity.
+     * @return the User object.
      */
-    public User getUser(Long id){
+    public User getUser(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with ID " + id + " not found"));
     }
 
     /**
-     * Updates an existing User entity on the database
-     * @param id the ID of said User entity
-     * @param updatedUser the User object containing the new values
-     * @return the updated User object
+     * Updates an existing User entity on the database.
+     * @param id the ID of said User entity.
+     * @param updatedUser the User object containing the new values.
+     * @return the updated User object.
      */
     @Transactional
     public User updateUser(Long id, User updatedUser) {
@@ -88,8 +91,8 @@ public class UserService {
 
     /**
      * Partially updates a user's info by performing a safe PATCH operation.
-     * Regarding addresses, it handles additions and updates, but will NOT delete any addresses that are not included
-     * in the request. Instead, deletions should be done through a separate DELETE endpoint.
+     * Regarding addresses, it handles additions and updates, but will NOT delete any addresses that are not included in
+     * the request. Instead, deletions should be done through a separate DELETE endpoint.
      * @param id the ID of the user to be updated.
      * @param updatedUser a User object containing the fields and addresses to be updated.
      * @return the updated User object as it exists in the database after the transaction.
@@ -131,10 +134,10 @@ public class UserService {
     }
 
     /**
-     * Deletes a User entity from the database
-     * @param id the ID of said User entity
+     * Deletes a User entity from the database.
+     * @param id the ID of said User entity.
      */
-    public void deleteUser(Long id){
+    public void deleteUser(Long id) {
         if (!userRepository.existsById(id))
             throw new UserNotFoundException("User with ID " + id + " not found");
         userRepository.deleteById(id);

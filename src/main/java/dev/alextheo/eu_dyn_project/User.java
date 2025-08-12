@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * This class represents a user in our system
+ * This class represents a user in our system.
  */
 @Entity
 @Table
@@ -49,7 +49,7 @@ public class User {
     private List<Address> addresses = new ArrayList<>();
 
     /**
-     * The constructor of class User (empty)
+     * The constructor of class User (empty).
      */
     @SuppressWarnings("unused")
     public User() {
@@ -57,101 +57,101 @@ public class User {
     }
 
     /**
-     * @return the unique ID of the user
+     * @return the unique ID of the user.
      */
     public Long getId() {
         return id;
     }
 
     /**
-     * Sets the unique ID of the user
-     * @param id the unique ID to set
+     * Sets the unique ID of the user.
+     * @param id the unique ID to set.
      */
     public void setId(Long id) {
         this.id = id;
     }
 
     /**
-     * @return the (first) name of the user
+     * @return the (first) name of the user.
      */
     public String getName() {
         return name;
     }
 
     /**
-     * Sets the (first) name of the user
-     * @param name the (first) name of the user to set
+     * Sets the (first) name of the user.
+     * @param name the (first) name of the user to set.
      */
     public void setName(String name) {
         this.name = name;
     }
 
     /**
-     * @return the surname (last name) of the user
+     * @return the surname (last name) of the user.
      */
     public String getSurname() {
         return surname;
     }
 
     /**
-     * Sets the surname (last name) of the user
-     * @param surname the surname (last name) of the user to set
+     * Sets the surname (last name) of the user.
+     * @param surname the surname (last name) of the user to set.
      */
     public void setSurname(String surname) {
         this.surname = surname;
     }
 
     /**
-     * @return the gender of the user
+     * @return the gender of the user.
      */
     public Gender getGender() {
         return gender;
     }
 
     /**
-     * Sets the gender of the user
-     * @param gender the gender of the user to set
+     * Sets the gender of the user.
+     * @param gender the gender of the user to set.
      */
     public void setGender(Gender gender) {
         this.gender = gender;
     }
 
     /**
-     * @return the birthdate of the user
+     * @return the birthdate of the user.
      */
     public LocalDate getBirthdate() {
         return birthdate;
     }
 
     /**
-     * Sets the birthdate of the user
-     * @param birthdate the birthdate of the user to set
+     * Sets the birthdate of the user.
+     * @param birthdate the birthdate of the user to set.
      */
     public void setBirthdate(LocalDate birthdate) {
         this.birthdate = birthdate;
     }
 
     /**
-     * @return the addresses associated with the user
+     * @return the addresses associated with the user.
      */
     public List<Address> getAddresses() {
         return addresses;
     }
 
     /**
-     * Sets the addresses of the user
-     * This is generally not recommended for bidirectional relationships, better use addAddress and removeAddress methods
-     * @param addresses the list of addresses to set for the user
+     * Sets the addresses of the user.
+     * This is generally not recommended for bidirectional relationships, better use addAddress and removeAddress methods.
+     * @param addresses the list of addresses to set for the user.
      */
     public void setAddresses(List<Address> addresses) {
         this.addresses = addresses;
     }
 
     /**
-     * Adds an address to the user's list of addresses
-     * Also sets the user on the address object to maintain the bidirectional link
-     * @param address the address to add
-     * @return true if the address was added successfully, false otherwise (e.g. if it's null or already in the list)
+     * Adds an address to the user's list of addresses.
+     * Also sets the user on the address object to maintain the bidirectional link.
+     * @param address the address to add.
+     * @return true if the address was added successfully, false otherwise (e.g. if it's null or already in the list).
      */
     public boolean addAddress(Address address) {
         if (address == null || addresses.contains(address)) {
@@ -163,10 +163,10 @@ public class User {
     }
 
     /**
-     * Removes an address from the user's list of addresses
-     * Also removes the user from the address object to maintain the bidirectional link
-     * @param address the address to remove
-     * @return true if the address was removed successfully, false otherwise
+     * Removes an address from the user's list of addresses.
+     * Also removes the user from the address object to maintain the bidirectional link.
+     * @param address the address to remove.
+     * @return true if the address was removed successfully, false otherwise.
      */
     public boolean removeAddress(Address address) {
         if (address != null && addresses.remove(address)) {
@@ -177,9 +177,9 @@ public class User {
     }
 
     /**
-     * Compares this User object to another object for equality based on their unique ID
-     * @param o the object to compare with
-     * @return true if the IDs are equal, false otherwise
+     * Compares this User object to another object for equality based on their unique ID.
+     * @param o the object to compare with.
+     * @return true if the IDs are equal, false otherwise.
      */
     @Override
     public boolean equals(Object o) {
@@ -192,7 +192,7 @@ public class User {
     }
 
     /**
-     * @return the hash code for this User object based on its unique ID
+     * @return the hash code for this User object based on its unique ID.
      */
     @Override
     public int hashCode() {
@@ -204,9 +204,9 @@ public class User {
     }
 
     /**
-     * Returns a String representation of the User object (e.g. for debugging)
-     * The string includes the user's ID, name, surname, gender and birthdate
-     * @return a string representation of the object
+     * Returns a String representation of the User object (e.g. for debugging).
+     * The string includes the user's ID, name, surname, gender and birthdate.
+     * @return a string representation of the object.
      */
     @Override
     public String toString() {

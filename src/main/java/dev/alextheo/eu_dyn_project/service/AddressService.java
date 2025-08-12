@@ -1,7 +1,6 @@
 package dev.alextheo.eu_dyn_project.service;
 
 import dev.alextheo.eu_dyn_project.Address;
-import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,7 +13,7 @@ public class AddressService {
     private final AddressRepository addressRepository;
 
     @Autowired
-    public AddressService(AddressRepository addressRepository){
+    public AddressService(AddressRepository addressRepository) {
         this.addressRepository = addressRepository;
     }
 
@@ -23,7 +22,7 @@ public class AddressService {
      * @param address the Address object to be saved
      * @return the saved Address object
      */
-    public Address saveAddress(Address address){
+    public Address saveAddress(Address address) {
         // add logic
         return addressRepository.save(address);
     }
