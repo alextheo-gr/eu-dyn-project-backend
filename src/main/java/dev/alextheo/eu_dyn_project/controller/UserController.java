@@ -27,6 +27,7 @@ public class UserController {
      * @param userService the service for managing user data.
      */
     @Autowired
+    @SuppressWarnings("unused")
     public UserController(UserService userService) {
         this.userService = userService;
     }

@@ -9,63 +9,78 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * This class provides a RESTful API for performing CRUD operations on addresses. It handles incoming HTTP requests and
+ * assigns the business logic to AddressService.
+ */
 @RestController
-@RequestMapping("/api/addresses")
+@RequestMapping("/api/users/{userId}/addresses")
 public class AddressController {
 
     private final AddressService addressService;
 
+    /**
+     * Constructs a new AddressController with the specified AddressService using dependency injection.
+     * @param addressService the service for managing address data.
+     */
     @Autowired
+    @SuppressWarnings("unused")
     public AddressController(AddressService addressService){
         this.addressService = addressService;
     }
 
     /**
-     * Creates a new address
-     * @param address the Address object from the request body
-     * @return the created address
+     * Creates a new address.
+     * @param userId the ID of the user to whom the address will be added.
+     * @param address the Address object from the request body.
+     * @return the created address.
      */
     @PostMapping
-    public ResponseEntity<Address> createAddress(@RequestBody Address address){
-        return new ResponseEntity<Address>(addressService.saveAddress(address), HttpStatus.CREATED);
+    public ResponseEntity<Address> createAddress(@PathVariable Long userId, @RequestBody Address address){
+        return new ResponseEntity<>(addressService.saveAddress(userId, address), HttpStatus.CREATED);
     }
 
     /**
-     * Retrieves all addresses
-     * @return a list of all addresses
+     * Retrieves all addresses for a specified user.
+     * @param userId the ID of said user.
+     * @return a list of all the user's addresses.
      */
     @GetMapping
-    public ResponseEntity<List<Address>> getAddresses(){
-        return new ResponseEntity<List<Address>>(addressService.getAddresses(), HttpStatus.OK);
+    public ResponseEntity<List<Address>> getAddresses(@PathVariable Long userId){
+        return new ResponseEntity<>(addressService.getAddressesByUserId(userId), HttpStatus.OK);
     }
 
     /**
-     * Retrieves an address
-     * @param id the ID of said address
-     * @return the address
+     * Retrieves a single address by its ID if it belongs to the specified user.
+     * @param userId the ID of said user.
+     * @param addressId the ID of said address.
+     * @return the Address object.
      */
-    @GetMapping("/{id}")
-    public ResponseEntity<Address> getAddress(@PathVariable Long id){
-        return new ResponseEntity<Address>(addressService.getAddress(id), HttpStatus.OK);
+    @GetMapping("/{addressId}")
+    public ResponseEntity<Address> getAddress(@PathVariable Long userId, @PathVariable Long addressId){
+        return new ResponseEntity<>(addressService.getAddressById(userId, addressId), HttpStatus.OK);
     }
 
     /**
-     * Updates an address
-     * @param id the ID of said address
-     * @param address the address to be updated
-     * @return the updated address
+     * Updates an existing address for the specified user.
+     * @param userId the ID of said user.
+     * @param addressId the ID of said address.
+     * @param address the address to be updated.
+     * @return the updated address.
      */
-    @PutMapping("/{id}")
-    public ResponseEntity<Address> updateAddress(@PathVariable Long id, @RequestBody Address address){
-        return new ResponseEntity<Address>(addressService.updateAddress(id,address), HttpStatus.OK);
+    @PutMapping("/{addressId}")
+    public ResponseEntity<Address> updateAddress(@PathVariable Long userId,@PathVariable Long addressId, @RequestBody Address address){
+        return new ResponseEntity<>(addressService.updateAddress(userId, addressId, address), HttpStatus.OK);
     }
 
     /**
-     * Deletes an address
-     * @param id the ID of said address
+     * Deletes an address for the specified user.
+     * @param userId the ID of said user.
+     * @param addressId the ID of said address.
      */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAddress(@PathVariable Long id){
-        return new ResponseEntity<Void>(HttpStatus.NO_CONTENT);
+    @DeleteMapping("/{addressId}")
+    public ResponseEntity<Void> deleteAddress(@PathVariable Long userId, @PathVariable Long addressId){
+        addressService.deleteAddress(userId, addressId);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }
