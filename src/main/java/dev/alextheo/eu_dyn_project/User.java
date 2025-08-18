@@ -24,12 +24,12 @@ public class User {
 
     @NotBlank(message = "Name cannot be blank")
     @Column(nullable=false)
-    @Pattern(regexp = "^[A-Za-z]+$", message = "Name must only contain letters")
+    @Pattern(regexp = "^[A-Za-z]+$", message = "Name must only contain letters.")
     private String name;
 
     @NotBlank(message = "Surname cannot be blank")
     @Column(nullable=false)
-    @Pattern(regexp = "^[A-Za-z]+$", message = "Surname must only contain letters")
+    @Pattern(regexp = "^[A-Za-z]+$", message = "Surname must only contain letters.")
     private String surname;
 
     @NotNull(message = "Gender cannot be null")
@@ -38,7 +38,7 @@ public class User {
     private Gender gender;
 
     @NotNull(message = "Birthdate cannot be null")
-    @Past(message = "Birthdate must be in the past")
+    @Past(message = "Birthdate must be in the past.")
     @Column(nullable = false)
     private LocalDate birthdate;
 

@@ -79,7 +79,7 @@ public class GlobalExceptionHandler {
                         allowedValues
                 );
             } else if (ife.getTargetType() == LocalDate.class) {
-                errorMessage = "Invalid date format or value. Please use 'YYYY-MM-DD' format.";
+                errorMessage = "Invalid date.";
             } else {
                 errorMessage = "Invalid format for field.";
             }
