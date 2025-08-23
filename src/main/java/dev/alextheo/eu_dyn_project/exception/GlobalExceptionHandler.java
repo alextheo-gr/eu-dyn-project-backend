@@ -43,23 +43,6 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles exceptions thrown when constraints defined on a class are violated.
-     * It extracts the constraint violations, formats them and returns a 400 Bad Request status.
-     * @param ex the ConstraintViolationException instance.
-     * @return a ResponseEntity containing the exception message and a 400 Bad Request status.
-     */
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<Object> handleConstraintViolation(ConstraintViolationException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getConstraintViolations().forEach(violation -> {
-            String fieldName = violation.getPropertyPath().toString();
-            String errorMessage = violation.getMessage();
-            errors.put(fieldName, errorMessage);
-        });
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
-    }
-
-    /**
      * Handles exceptions that occur when the request body cannot be read due to an invalid format or data type.
      * It provides specific error messages for common issues like invalid enum values or date formats.
      * @param ex the HttpMessageNotReadableException instance.
@@ -90,7 +73,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles generic validation exceptions, often thrown manually from the service layer.
+     * Handles generic validation exceptions, often thrown manually e.g. in {@link dev.alextheo.eu_dyn_project.controller.UserController}
      * @param ex the ValidationException instance.
      * @return a ResponseEntity containing the exception message and a 400 Bad Request status.
      */
@@ -126,7 +109,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles exceptions related to data integrity, such as unique constraint violations.
+     * Handles exceptions related to data integrity (on database level), such as unique constraint violations.
      * @param ex the DataIntegrityViolationException instance.
      * @return a ResponseEntity containing the exception message and a 400 Bad Request status.
      */
