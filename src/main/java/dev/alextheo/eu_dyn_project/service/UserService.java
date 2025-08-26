@@ -3,12 +3,14 @@ package dev.alextheo.eu_dyn_project.service;
 import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
+import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,14 +22,16 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final AddressRepository addressRepository;
 
     /**
      * Constructs a new UserService with the specified UserRepository using dependency injection.
      * @param userRepository the repository for accessing and managing user data.
      */
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, AddressRepository addressRepository) {
         this.userRepository = userRepository;
+        this.addressRepository = addressRepository;
     }
 
     /**
@@ -73,19 +77,22 @@ public class UserService {
         existingUser.setSurname(updatedUser.getSurname());
         existingUser.setGender(updatedUser.getGender());
         existingUser.setBirthdate(updatedUser.getBirthdate());
-        if (updatedUser.getAddresses() != null) {
-            for (Address updatedAddress : updatedUser.getAddresses()) {
-                if (updatedAddress.getId() != null && existingUser.getAddresses().stream().noneMatch(a -> a.getId().equals(updatedAddress.getId()))) {
-                    throw new AddressNotFoundException("Address with ID " + updatedAddress.getId() + " not found for this user.");
-                }
+        List<Address> newAddresses = new ArrayList<>();
+        for (Address address : updatedUser.getAddresses()) {
+            if (address.getId() == null) {
+                // new address
+                address.setUser(existingUser);
+                newAddresses.add(address);
+            } else {
+                // update existing
+                Address existingAddress = addressRepository.findById(address.getId())
+                        .orElseThrow(() -> new AddressNotFoundException("Address with ID " + address.getId() +" not found for this user."));
+                existingAddress.setAddress(address.getAddress());
+                existingAddress.setType(address.getType());
+                newAddresses.add(existingAddress);
             }
         }
-        existingUser.getAddresses().clear();
-        if (updatedUser.getAddresses() != null) {
-            for (Address newAddress : updatedUser.getAddresses()) {
-                existingUser.addAddress(newAddress);
-            }
-        }
+        existingUser.setAddresses(newAddresses);
         return userRepository.save(existingUser);
     }
 
