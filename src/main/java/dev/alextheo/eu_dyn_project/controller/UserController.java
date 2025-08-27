@@ -2,6 +2,7 @@ package dev.alextheo.eu_dyn_project.controller;
 
 import dev.alextheo.eu_dyn_project.AddressType;
 import dev.alextheo.eu_dyn_project.User;
+import dev.alextheo.eu_dyn_project.dto.UserPatchDTO;
 import dev.alextheo.eu_dyn_project.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
@@ -87,7 +88,7 @@ public class UserController {
      * @return the updated user.
      */
     @PatchMapping("/{id}")
-    public ResponseEntity<User> patchUser(@PathVariable Long id, @RequestBody User user) {
+    public ResponseEntity<User> patchUser(@PathVariable Long id, @Valid @RequestBody UserPatchDTO user) {
         return new ResponseEntity<>(userService.partialUpdateUser(id, user), HttpStatus.OK);
     }
 

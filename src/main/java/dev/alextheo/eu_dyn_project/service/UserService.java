@@ -2,6 +2,8 @@ package dev.alextheo.eu_dyn_project.service;
 
 import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.User;
+import dev.alextheo.eu_dyn_project.dto.AddressPatchDTO;
+import dev.alextheo.eu_dyn_project.dto.UserPatchDTO;
 import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
 import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
@@ -105,7 +107,7 @@ public class UserService {
      * @return the updated User object as it exists in the database after the transaction.
      */
     @Transactional
-    public User partialUpdateUser(Long id, User updatedUser) {
+    public User partialUpdateUser(Long id, UserPatchDTO updatedUser) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with ID " + id + " not found"));
         if (updatedUser.getName() != null)
             existingUser.setName(updatedUser.getName());
@@ -116,7 +118,7 @@ public class UserService {
         if (updatedUser.getBirthdate() != null)
             existingUser.setBirthdate(updatedUser.getBirthdate());
         if (updatedUser.getAddresses() != null) {
-            for (Address updatedAddress : updatedUser.getAddresses()) {
+            for (AddressPatchDTO updatedAddress : updatedUser.getAddresses()) {
                 if (updatedAddress.getId() != null) {
                     boolean foundMatch = false;
                     for (Address existingAddress : existingUser.getAddresses()) {
@@ -133,7 +135,11 @@ public class UserService {
                         throw new AddressNotFoundException("Address with ID " + updatedAddress.getId() + " not found for this user.");
                 } else {
                     // Address has no ID: it's a new address to be added
-                    existingUser.addAddress(updatedAddress);
+                    // Map DTO to entity so we can save the address
+                    Address newAddress = new Address();
+                    newAddress.setType(updatedAddress.getType());
+                    newAddress.setAddress(updatedAddress.getAddress());
+                    existingUser.addAddress(newAddress);
                 }
             }
         }
