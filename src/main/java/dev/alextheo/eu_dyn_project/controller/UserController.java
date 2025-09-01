@@ -1,11 +1,9 @@
 package dev.alextheo.eu_dyn_project.controller;
 
-import dev.alextheo.eu_dyn_project.AddressType;
 import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.dto.UserPatchDTO;
 import dev.alextheo.eu_dyn_project.service.UserService;
 import jakarta.validation.Valid;
-import jakarta.validation.ValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,14 +37,7 @@ public class UserController {
      */
     @PostMapping
     public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
-        if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.HOME).count() > 1) {
-            throw new ValidationException("A user can have at most one home address.");
-        }
-        if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.WORK).count() > 1) {
-            throw new ValidationException("A user can have at most one work address.");
-        }
-        User savedUser = userService.saveUser(user);
-        return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
+        return new ResponseEntity<>(userService.saveUser(user), HttpStatus.CREATED);
     }
 
     /**

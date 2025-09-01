@@ -1,6 +1,7 @@
 package dev.alextheo.eu_dyn_project.service;
 
 import dev.alextheo.eu_dyn_project.Address;
+import dev.alextheo.eu_dyn_project.AddressType;
 import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.dto.AddressPatchDTO;
 import dev.alextheo.eu_dyn_project.dto.UserPatchDTO;
@@ -8,6 +9,7 @@ import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
 import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
+import jakarta.validation.ValidationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +42,12 @@ public class UserService {
      * @return the saved User object.
      */
     public User saveUser(User user) {
+        if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.HOME).count() > 1) {
+            throw new ValidationException("A user can have at most one home address.");
+        }
+        if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.WORK).count() > 1) {
+            throw new ValidationException("A user can have at most one work address.");
+        }
         // set the foreign key in the address table
         if (user.getAddresses() != null)
             for (Address address : user.getAddresses())
