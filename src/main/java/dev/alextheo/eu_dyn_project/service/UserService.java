@@ -101,7 +101,7 @@ public class UserService {
             }
         }
         existingUser.setAddresses(newAddresses);
-        return userRepository.save(existingUser);
+        return existingUser;
     }
 
     /**
@@ -149,7 +149,7 @@ public class UserService {
                 }
             }
         }
-        return userRepository.save(existingUser);
+        return existingUser;
     }
 
     /**

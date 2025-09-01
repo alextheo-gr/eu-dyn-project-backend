@@ -38,7 +38,6 @@ public class AddressService {
      * @param address the Address object to be saved.
      * @return the saved Address object.
      */
-    @Transactional
     public Address saveAddress(Long userId, Address address) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User with ID " + userId + " not found"));
@@ -85,7 +84,7 @@ public class AddressService {
                 .orElseThrow(() -> new AddressNotFoundException("Address with ID " + addressId + " not found for user with ID " + userId));
         existingAddress.setType(updatedAddress.getType());
         existingAddress.setAddress(updatedAddress.getAddress());
-        return addressRepository.save(existingAddress);
+        return existingAddress;
     }
 
     /**
@@ -93,7 +92,6 @@ public class AddressService {
      * @param userId the ID of the user.
      * @param addressId the ID of the address.
      */
-    @Transactional
     public void deleteAddress(Long userId, Long addressId) {
         Address address = addressRepository.findById(addressId)
                 .orElseThrow(() -> new AddressNotFoundException("Address with ID " + addressId + " not found."));
