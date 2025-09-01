@@ -6,7 +6,6 @@ import dev.alextheo.eu_dyn_project.dto.UserPatchDTO;
 import dev.alextheo.eu_dyn_project.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +27,6 @@ public class UserController {
      * Constructs a new UserController with the specified UserService using dependency injection.
      * @param userService the service for managing user data.
      */
-    @Autowired
     @SuppressWarnings("unused")
     public UserController(UserService userService) {
         this.userService = userService;

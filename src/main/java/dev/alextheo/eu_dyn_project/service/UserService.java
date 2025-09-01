@@ -8,7 +8,6 @@ import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
 import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +29,6 @@ public class UserService {
      * Constructs a new UserService with the specified UserRepository using dependency injection.
      * @param userRepository the repository for accessing and managing user data.
      */
-    @Autowired
     public UserService(UserRepository userRepository, AddressRepository addressRepository) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;

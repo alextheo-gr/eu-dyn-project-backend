@@ -2,7 +2,6 @@ package dev.alextheo.eu_dyn_project.controller;
 
 import dev.alextheo.eu_dyn_project.Address;
 import dev.alextheo.eu_dyn_project.service.AddressService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +23,6 @@ public class AddressController {
      * Constructs a new AddressController with the specified AddressService using dependency injection.
      * @param addressService the service for managing address data.
      */
-    @Autowired
     @SuppressWarnings("unused")
     public AddressController(AddressService addressService){
         this.addressService = addressService;

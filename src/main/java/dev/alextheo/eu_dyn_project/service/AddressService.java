@@ -6,7 +6,6 @@ import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
 import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +27,6 @@ public class AddressService {
      * @param addressRepository the repository for accessing and managing address data.
      * @param userRepository the repository for accessing and managing user data.
      */
-    @Autowired
     public AddressService(AddressRepository addressRepository, UserRepository userRepository) {
         this.addressRepository = addressRepository;
         this.userRepository = userRepository;
