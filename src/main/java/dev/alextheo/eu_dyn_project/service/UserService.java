@@ -26,14 +26,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
+    private final AddressService addressService;
 
     /**
      * Constructs a new UserService with the specified UserRepository using dependency injection.
      * @param userRepository the repository for accessing and managing user data.
      */
-    public UserService(UserRepository userRepository, AddressRepository addressRepository) {
+    public UserService(UserRepository userRepository, AddressRepository addressRepository, AddressService addressService) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
+        this.addressService = addressService;
     }
 
     /**
@@ -42,16 +44,9 @@ public class UserService {
      * @return the saved User object.
      */
     public User saveUser(User user) {
-        if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.HOME).count() > 1) {
-            throw new ValidationException("A user can have at most one home address.");
+        if (user.getAddresses() != null && !user.getAddresses().isEmpty()) {
+            addressService.prepareAddressesForUser(user, user.getAddresses());
         }
-        if (user.getAddresses().stream().filter(a -> a.getType() == AddressType.WORK).count() > 1) {
-            throw new ValidationException("A user can have at most one work address.");
-        }
-        // set the foreign key in the address table
-        if (user.getAddresses() != null)
-            for (Address address : user.getAddresses())
-                address.setUser(user);
         return userRepository.save(user);
     }
 

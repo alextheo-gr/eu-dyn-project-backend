@@ -1,11 +1,13 @@
 package dev.alextheo.eu_dyn_project.service;
 
 import dev.alextheo.eu_dyn_project.Address;
+import dev.alextheo.eu_dyn_project.AddressType;
 import dev.alextheo.eu_dyn_project.User;
 import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
 import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
+import jakarta.validation.ValidationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -99,5 +101,21 @@ public class AddressService {
             throw new AddressNotFoundException("Address with ID " + addressId + " not found for user with ID " + userId + ".");
         }
         addressRepository.delete(address);
+    }
+
+    public void prepareAddressesForUser(User user, List<Address> addresses) {
+        validateAddresses(addresses);
+        for (Address address : addresses){
+            address.setUser(user); // set the foreign key
+        }
+    }
+
+    public void validateAddresses(List<Address> addresses) {
+        if (addresses.stream().filter(a -> a.getType() == AddressType.HOME).count() > 1) {
+            throw new ValidationException("A user can have at most one home address.");
+        }
+        if (addresses.stream().filter(a -> a.getType() == AddressType.WORK).count() > 1) {
+            throw new ValidationException("A user can have at most one work address.");
+        }
     }
 }
