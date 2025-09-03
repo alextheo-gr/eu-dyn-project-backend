@@ -1,51 +1,46 @@
 package dev.alextheo.eu_dyn_project.service;
 
 import dev.alextheo.eu_dyn_project.Address;
-import dev.alextheo.eu_dyn_project.AddressType;
 import dev.alextheo.eu_dyn_project.User;
-import dev.alextheo.eu_dyn_project.dto.AddressPatchDTO;
 import dev.alextheo.eu_dyn_project.dto.UserPatchDTO;
-import dev.alextheo.eu_dyn_project.exception.AddressNotFoundException;
-import dev.alextheo.eu_dyn_project.repository.AddressRepository;
 import dev.alextheo.eu_dyn_project.repository.UserRepository;
 import dev.alextheo.eu_dyn_project.exception.UserNotFoundException;
-import jakarta.validation.ValidationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Service class for managing all business logic related to the User entity.
  * This class acts as an intermediary between the controllers and the repositories, providing methods for performing
- * CRUD operations on user data, including their associated addresses.
+ * CRUD operations on user data. It also delegates address-related business logic to
+ * {@link dev.alextheo.eu_dyn_project.service.AddressService} for handling user associated addresses.
  */
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
-    private final AddressRepository addressRepository;
     private final AddressService addressService;
 
     /**
      * Constructs a new UserService with the specified UserRepository using dependency injection.
      * @param userRepository the repository for accessing and managing user data.
+     * @param addressService the service responsible for performing address-related operations.
      */
-    public UserService(UserRepository userRepository, AddressRepository addressRepository, AddressService addressService) {
+    public UserService(UserRepository userRepository, AddressService addressService) {
         this.userRepository = userRepository;
-        this.addressRepository = addressRepository;
         this.addressService = addressService;
     }
 
     /**
      * Saves a User entity to the database.
+     * If needed, calls the appropriate AddressService method to set the foreign key for each Address.
      * @param user the User object to be saved.
      * @return the saved User object.
      */
     public User saveUser(User user) {
         if (user.getAddresses() != null && !user.getAddresses().isEmpty()) {
-            addressService.prepareAddressesForUser(user, user.getAddresses());
+            addressService.assignUserToAddresses(user, user.getAddresses());
         }
         return userRepository.save(user);
     }
@@ -69,6 +64,10 @@ public class UserService {
 
     /**
      * Updates an existing User entity on the database.
+     * If needed, calls the appropriate AddressService method to update the addresses. Specifically, if updatedUser.getAddresses() is:
+     * 1) null --> no change
+     * 2) empty list --> removes all current addresses producing an empty list.
+     * 3) non-empty list --> replaces all current addresses with the new ones.
      * @param id the ID of said User entity.
      * @param updatedUser the User object containing the new values.
      * @return the updated User object.
@@ -80,29 +79,18 @@ public class UserService {
         existingUser.setSurname(updatedUser.getSurname());
         existingUser.setGender(updatedUser.getGender());
         existingUser.setBirthdate(updatedUser.getBirthdate());
-        List<Address> newAddresses = new ArrayList<>();
-        for (Address address : updatedUser.getAddresses()) {
-            if (address.getId() == null) {
-                // new address
-                address.setUser(existingUser);
-                newAddresses.add(address);
-            } else {
-                // update existing
-                Address existingAddress = addressRepository.findById(address.getId())
-                        .orElseThrow(() -> new AddressNotFoundException("Address with ID " + address.getId() +" not found for this user."));
-                existingAddress.setAddress(address.getAddress());
-                existingAddress.setType(address.getType());
-                newAddresses.add(existingAddress);
-            }
+        if (updatedUser.getAddresses() != null) {
+            List<Address> updatedAddresses = addressService.updateUserAddresses(existingUser, updatedUser.getAddresses());
+            existingUser.getAddresses().clear();
+            existingUser.getAddresses().addAll(updatedAddresses);
         }
-        existingUser.setAddresses(newAddresses);
         return existingUser;
     }
 
     /**
-     * Partially updates a user's info by performing a safe PATCH operation.
-     * Regarding addresses, it handles additions and updates, but will NOT delete any addresses that are not included in
-     * the request. Instead, deletions should be done through a separate DELETE endpoint.
+     * Partially updates a user's info by performing a safe PATCH operation. Fields set to null are ignored.
+     * If needed, calls the appropriate AddressService method to update the addresses. Note that addresses here can only
+     * be added or updated, not removed.
      * @param id the ID of the user to be updated.
      * @param updatedUser a User object containing the fields and addresses to be updated.
      * @return the updated User object as it exists in the database after the transaction.
@@ -119,30 +107,7 @@ public class UserService {
         if (updatedUser.getBirthdate() != null)
             existingUser.setBirthdate(updatedUser.getBirthdate());
         if (updatedUser.getAddresses() != null) {
-            for (AddressPatchDTO updatedAddress : updatedUser.getAddresses()) {
-                if (updatedAddress.getId() != null) {
-                    boolean foundMatch = false;
-                    for (Address existingAddress : existingUser.getAddresses()) {
-                        if (existingAddress.getId().equals(updatedAddress.getId())) {
-                            if (updatedAddress.getType() != null)
-                                existingAddress.setType(updatedAddress.getType());
-                            if (updatedAddress.getAddress() != null)
-                                existingAddress.setAddress(updatedAddress.getAddress());
-                            foundMatch = true;
-                            break;
-                        }
-                    }
-                    if (!foundMatch)
-                        throw new AddressNotFoundException("Address with ID " + updatedAddress.getId() + " not found for this user.");
-                } else {
-                    // Address has no ID: it's a new address to be added
-                    // Map DTO to entity so we can save the address
-                    Address newAddress = new Address();
-                    newAddress.setType(updatedAddress.getType());
-                    newAddress.setAddress(updatedAddress.getAddress());
-                    existingUser.addAddress(newAddress);
-                }
-            }
+            addressService.partialUpdateUserAddresses(existingUser, updatedUser.getAddresses());
         }
         return existingUser;
     }
